@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pustakaku - Aplikasi Perpustakaan Kampus</title>
+  <style>
+    :root {
+      /* Tema Soft Warm Terracotta & Pastel Cream */
+      --primary: #c26d53;       /* Soft Terracotta / Coral Hangat */
+      --primary-dark: #9e523b;  /* Deep Terracotta */
+      --primary-light: #fdf0ec; /* Soft Peach Blush */
+      --accent: #e09f5a;        /* Soft Amber Gold */
+      --success: #2f7a53;
+      --success-bg: #e3f4eb;
+      --warning: #b4691e;
+      --warning-bg: #fef3e2;
+      --danger: #b83b3b;
+      --danger-bg: #fde8e8;
+      --text: #332a27;
+      --muted: #7a6d68;
+      --border: #ebe0da;
+      --bg: #faf6f2;            /* Soft Warm Cream */
+      --card: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #e9dfd8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      color: var(--text);
+    }
+
+    /* Frame HP Mobile */
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      height: 810px;
+      background: var(--bg);
+      border-radius: 36px;
+      box-shadow: 0 20px 50px rgba(84, 52, 41, 0.18);
+      border: 8px solid #3b2f2b;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Status bar */
+    .status-bar {
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 18px 4px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Login Screen */
+    .login-screen {
+      background: linear-gradient(160deg, #d4836a 0%, #a8563e 100%);
+      color: #fff;
+      padding: 32px 24px;
+      justify-content: center;
+    }
+    .brand-logo {
+      width: 70px;
+      height: 70px;
+      background: #fffaf7;
+      color: var(--primary);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .login-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.94;
+      margin-bottom: 28px;
+    }
+    .login-card {
+      background: #fff;
+      color: var(--text);
+      padding: 22px;
+      border-radius: 22px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.2s;
+      background: #fdfbfa;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* Header App */
+    .app-header {
+      background: linear-gradient(135deg, #c97359, #b35c43);
+      color: #fff;
+      padding: 12px 18px 18px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .header-top h2 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .header-top p {
+      font-size: 12px;
+      opacity: 0.92;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fffaf7;
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .search-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Content Area */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* Banner Info Pinjam dari Rumah */
+    .info-banner {
+      background: var(--primary-light);
+      color: var(--text);
+      padding: 14px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid #f3d5cb;
+    }
+    .info-banner h3 {
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+    .info-banner p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Category Pills */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .cat-pill {
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Book Card + Foto Sampul Buku */
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .book-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(84, 52, 41, 0.05);
+      border: 1px solid var(--border);
+    }
+    .book-cover-img {
+      width: 66px;
+      height: 92px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+      border: 1px solid var(--border);
+    }
+    .book-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .book-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .book-author {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .book-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .badge-empty {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-item.active {
+      color: var(--primary);
+    }
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(51, 42, 39, 0.5);
+      display: none;
+      align-items: flex-end;
+      z-index: 50;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-height: 88%;
+      overflow-y: auto;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .close-btn {
+      background: var(--bg);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Delivery Method Cards */
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .method-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .method-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .method-card .icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .method-card .title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .method-card .desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Ticket / Code Box */
+    .code-ticket {
+      background: var(--primary-light);
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .code-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .code-value {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: 2px;
+      margin: 6px 0;
+    }
+    .code-note {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Loan Item in Rak Buku */
+    .loan-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .loan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .status-pill.done {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .loan-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="status-bar">
+    <span>09:41</span>
+    <span>Pustakaku Campus • 5G</span>
+  </div>
+
+  <!-- SCREEN 1: LOGIN -->
+  <div id="screen-login" class="screen login-screen active">
+    <div class="brand-logo">📚</div>
+    <div class="login-title">Pustakaku</div>
+    <div class="login-sub">Pinjam Buku Kampus dari Rumah • Ambil atau Ojol</div>
+
+    <div class="login-card">
+      <div class="form-group">
+        <label>NIM Mahasiswa</label>
+        <input type="text" id="login-nim" class="form-control" value="25TI050" />
+      </div>
+      <div class="form-group">
+        <label>Kata Sandi</label>
+        <input type="password" id="login-pass" class="form-control" value="********" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Masuk ke Perpustakaan</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: MAIN APP -->
+  <div id="screen-app" class="screen">
+    <div class="app-header">
+      <div class="header-top">
+        <div>
+          <p>Halo, Mahasiswa 👋</p>
+          <h2>Dea (25TI050)</h2>
+        </div>
+        <div class="avatar">D</div>
+      </div>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="Cari judul buku atau penulis..." oninput="renderBooks()" />
+      </div>
+    </div>
+
+    <!-- TAB BERANDA -->
+    <div id="tab-home" class="content">
+      <div class="info-banner">
+        <div>
+          <h3>Pinjam Buku dari Rumah!</h3>
+          <p>Booking buku secara online, lalu pilih <b>Ambil Sendiri</b> atau <b>Antar Gojek/Grab</b> dengan kode pengambilan resmi.</p>
+        </div>
+        <span style="font-size:30px;">🛵</span>
+      </div>
+
+      <div class="categories">
+        <button class="cat-pill active" onclick="setCategory('Semua', this)">Semua</button>
+        <button class="cat-pill" onclick="setCategory('Informatika', this)">Informatika</button>
+        <button class="cat-pill" onclick="setCategory('Umum', this)">Umum</button>
+        <button class="cat-pill" onclick="setCategory('Novel', this)">Novel</button>
+      </div>
+
+      <div class="section-title">
+        <span>Katalog Buku Kampus</span>
+        <span style="font-size:12px; color:var(--primary); font-weight:600;" id="book-count"></span>
+      </div>
+      <div id="book-list"></div>
+    </div>
+
+    <!-- TAB RAK BUKU (RIWAYAT & KODE PENGAMBILAN) -->
+    <div id="tab-loans" class="content" style="display:none;">
+      <div class="section-title">
+        <span>Pinjaman & Kode Pengambilan</span>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+        Tunjukkan kode di bawah ini kepada petugas perpustakaan atau berikan ke driver Gojek/Grab saat pengambilan buku.
+      </p>
+      <div id="loan-list"></div>
+    </div>
+
+    <!-- TAB PROFIL -->
+    <div id="tab-profile" class="content" style="display:none;">
+      <div class="loan-card" style="text-align:center; padding:20px;">
+        <div class="avatar" style="width:64px; height:64px; font-size:24px; margin:0 auto 10px; background:var(--primary-light);">D</div>
+        <h3>Dea</h3>
+        <p style="font-size:13px; color:var(--muted);">NIM: 25TI050 • Teknik Informatika</p>
+        <p style="font-size:12px; color:var(--primary); font-weight:700; margin-top:4px;">Universitas Teknologi Mataram</p>
+      </div>
+
+      <div class="loan-card">
+        <h4 style="font-size:14px; margin-bottom:8px;">Cara Pinjam Buku dari Rumah:</h4>
+        <ol style="font-size:12.5px; color:var(--muted); padding-left:18px; line-height:1.6;">
+          <li>Pilih buku berstatus <b>Tersedia</b> di Beranda.</li>
+          <li>Klik <b>Pinjam</b>.</li>
+          <li>Pilih metode: <b>Ambil Sendiri</b> di loket atau <b>Antar Ojek Online (Gojek/Grab/Maxim)</b>.</li>
+          <li>Dapatkan <b>Kode Pengambilan</b> unik.</li>
+          <li>Tunjukkan kode ke petugas (jika ambil sendiri) atau kirim kode ke driver ojol (jika diantar).</li>
+        </ol>
+      </div>
+
+      <button class="btn btn-outline" style="width:100%;" onclick="logout()">Keluar Akun</button>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="switchTab('home', this)">
+        <span class="nav-icon">🏠</span>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('loans', this)">
+        <span class="nav-icon">🎫</span>
+        <span>Rak & Kode</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('profile', this)">
+        <span class="nav-icon">👤</span>
+        <span>Profil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL FORM PEMINJAMAN -->
+  <div id="modal-borrow" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="font-size:16px;">Pinjam Buku dari Rumah</h3>
+        <button class="close-btn" onclick="closeModal('modal-borrow')">✕</button>
+      </div>
+
+      <div id="selected-book-summary" style="background:var(--bg); padding:10px 12px; border-radius:12px; margin-bottom:14px; font-size:13px; display:flex; gap:10px; align-items:center;"></div>
+
+      <label style="font-size:12px; font-weight:700; color:var(--muted); display:block; margin-bottom:8px;">
+        Pilih Metode Pengambilan Buku:
+      </label>
+      <div class="method-grid">
+        <div class="method-card selected" id="opt-self" onclick="selectMethod('self')">
+          <div class="icon">🏫</div>
+          <div class="title">Ambil Sendiri</div>
+          <div class="desc">Ambil di Loket Perpus</div>
+        </div>
+        <div class="method-card" id="opt-ojol" onclick="selectMethod('ojol')">
+          <div class="icon">🛵</div>
+          <div class="title">Ojek Online</div>
+          <div class="desc">Gojek / Grab / Maxim</div>
+        </div>
+      </div>
+
+      <!-- FORM AMBIL SENDIRI -->
+      <div id="form-self">
+        <div class="form-group">
+          <label>Jadwal Pengambilan di Kampus</label>
+          <select id="pickup-time" class="form-control">
+            <option>Hari Ini • Sesi Pagi (09.00 - 11.30 WITA)</option>
+            <option>Hari Ini • Sesi Siang (13.00 - 15.30 WITA)</option>
+            <option>Besok • Sesi Pagi (09.00 - 11.30 WITA)</option>
+          </select>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+          ℹ️ Kamu akan mendapatkan <b>Kode Ambil Sendiri</b> untuk ditunjukkan ke petugas perpustakaan tanpa perlu antre cari rak.
+        </p>
+      </div>
+
+      <!-- FORM OJEK ONLINE -->
+      <div id="form-ojol" style="display:none;">
+        <div class="form-group">
+          <label>Pilih Layanan Ojek Online</label>
+          <select id="ojol-provider" class="form-control">
+            <option value="GoSend (Gojek)">GoSend (Gojek) • Estimasi Rp10.000</option>
+            <option value="GrabExpress (Grab)">GrabExpress (Grab) • Estimasi Rp11.000</option>
+            <option value="Maxim Delivery">Maxim Delivery • Estimasi Rp8.000</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Alamat Kos / Rumah Mahasiswa</label>
+          <input type="text" id="ojol-address" class="form-control" placeholder="Contoh: Jl. Pendidikan No. 12, Kos Melati" value="Jl. Pemuda No. 18, Kos Putri Harmoni" />
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+          ℹ️ Kamu akan mendapatkan <b>Kode Pickup Driver</b> untuk dikirim ke driver Gojek/Grab agar bisa mengambilkan bukumu di loket perpustakaan.
+        </p>
+      </div>
+
+      <button class="btn btn-primary" onclick="confirmBorrow()">Konfirmasi & Buat Kode Pengambilan</button>
+    </div>
+  </div>
+
+  <!-- MODAL TAMPILKAN KODE PENGAMBILAN -->
+  <div id="modal-code" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="font-size:16px;">Tiket & Kode Pengambilan</h3>
+        <button class="close-btn" onclick="closeModal('modal-code')">✕</button>
+      </div>
+      <div id="ticket-content"></div>
+      <button class="btn btn-primary" onclick="closeModal('modal-code')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Generator foto sampul buku ilustratif berkualitas tinggi (SVG Data URI agar selalu muncul offline/online)
+  function makeBookCover(title, author, bgTop, bgBottom, accentColor, iconSymbol) {
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="200" height="280" viewBox="0 0 200 280">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bgTop}"/>
+            <stop offset="100%" stop-color="${bgBottom}"/>
+          </linearGradient>
+        </defs>
+        <rect width="200" height="280" rx="14" fill="url(#g)"/>
+        <rect x="0" y="0" width="14" height="280" fill="rgba(0,0,0,0.18)"/>
+        <rect x="26" y="24" width="150" height="232" rx="8" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
+        <circle cx="100" cy="95" r="34" fill="${accentColor}" opacity="0.9"/>
+        <text x="100" y="106" font-size="32" text-anchor="middle" fill="#fff">${iconSymbol}</text>
+        <text x="100" y="162" font-family="Segoe UI, sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">${title.slice(0, 16)}</text>
+        <text x="100" y="182" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">${title.slice(16, 32)}</text>
+        <line x1="55" y1="204" x2="145" y2="204" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+        <text x="100" y="228" font-family="Segoe UI, sans-serif" font-size="11" fill="rgba(255,255,255,0.9)" text-anchor="middle">${author}</text>
+      </svg>
+    `;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  const books = [
+    {
+      id: 1,
+      title: "Basis Data Dasar",
+      author: "Abdul Kadir",
+      category: "Informatika",
+      stock: 3,
+      cover: makeBookCover("BASIS DATA DASAR", "Abdul Kadir", "#d9826c", "#9e523b", "#f3c69f", "🗄️")
+    },
+    {
+      id: 2,
+      title: "Struktur Data & Algoritma",
+      author: "Rinaldi Munir",
+      category: "Informatika",
+      stock: 2,
+      cover: makeBookCover("STRUKTUR DATA", "& ALGORITMA", "#c58b59", "#8c582b", "#f5deb3", "🌲")
+    },
+    {
+      id: 3,
+      title: "Pendidikan Pancasila",
+      author: "Prof. Dr. Kaelan",
+      category: "Umum",
+      stock: 5,
+      cover: makeBookCover("PENDIDIKAN", "PANCASILA", "#b84a4a", "#7c2929", "#eab308", "🦅")
+    },
+    {
+      id: 4,
+      title: "Jaringan Komputer",
+      author: "Andrew S. Tanenbaum",
+      category: "Informatika",
+      stock: 0,
+      cover: makeBookCover("JARINGAN", "KOMPUTER", "#8d7b74", "#5c4d47", "#d6ccc2", "🌐")
+    },
+    {
+      id: 5,
+      title: "Negeri Senja",
+      author: "Seno Gumira Ajidarma",
+      category: "Novel",
+      stock: 2,
+      cover: makeBookCover("NEGERI SENJA", "Seno Gumira A.", "#9c6678", "#613946", "#f4a261", "🌅")
+    },
+    {
+      id: 6,
+      title: "Metodologi Penelitian",
+      author: "Prof. Sugiyono",
+      category: "Umum",
+      stock: 4,
+      cover: makeBookCover("METODOLOGI", "PENELITIAN", "#b5835a", "#7a5130", "#fde68a", "📑")
+    }
+  ];
+
+  let currentCategory = "Semua";
+  let selectedBook = null;
+  let selectedMethod = "self";
+
+  // Data contoh pinjaman aktif
+  let loans = [
+    {
+      id: "LN-01",
+      bookTitle: "Algoritma Dasar",
+      method: "ojol",
+      provider: "GrabExpress (Grab)",
+      detail: "Jl. Pemuda No. 18, Kos Putri Harmoni",
+      code: "GRB-4810",
+      statusStep: 1,
+      steps: ["Menunggu Driver ke Perpus", "Buku Diambil Driver", "Buku Tiba di Rumah"]
+    }
+  ];
+
+  function doLogin() {
+    document.getElementById("screen-login").classList.remove("active");
+    document.getElementById("screen-app").classList.add("active");
+    renderBooks();
+    renderLoans();
+  }
+
+  function logout() {
+    document.getElementById("screen-app").classList.remove("active");
+    document.getElementById("screen-login").classList.add("active");
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+    el.classList.add("active");
+
+    document.getElementById("tab-home").style.display = tab === "home" ? "block" : "none";
+    document.getElementById("tab-loans").style.display = tab === "loans" ? "block" : "none";
+    document.getElementById("tab-profile").style.display = tab === "profile" ? "block" : "none";
+  }
+
+  function setCategory(cat, el) {
+    currentCategory = cat;
+    document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+    el.classList.add("active");
+    renderBooks();
+  }
+
+  function renderBooks() {
+    const query = document.getElementById("search-input").value.toLowerCase();
+    const list = document.getElementById("book-list");
+    const filtered = books.filter(b => {
+      const matchCat = currentCategory === "Semua" || b.category === currentCategory;
+      const matchSearch = b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    document.getElementById("book-count").innerText = `${filtered.length} buku`;
+    list.innerHTML = filtered.map(b => `
+      <div class="book-card">
+        <img class="book-cover-img" src="${b.cover}" alt="${b.title}" />
+        <div class="book-info">
+          <div>
+            <div class="book-title">${b.title}</div>
+            <div class="book-author">${b.author} • ${b.category}</div>
+          </div>
+          <div class="book-footer">
+            ${b.stock > 0
+              ? `<span class="badge badge-ok">Tersedia (${b.stock})</span>
+                 <button class="btn btn-primary btn-sm" onclick="openBorrowModal(${b.id})">Pinjam</button>`
+              : `<span class="badge badge-empty">Sedang Dipinjam</span>
+                 <button class="btn btn-outline btn-sm" onclick="alert('Buku sedang dipinjam mahasiswa lain. Anda masuk daftar tunggu!')">Antre</button>`
+            }
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function openBorrowModal(bookId) {
+    selectedBook = books.find(b => b.id === bookId);
+    document.getElementById("selected-book-summary").innerHTML = `
+      <img src="${selectedBook.cover}" style="width:42px; height:58px; border-radius:8px; object-fit:cover;" />
+      <div>
+        <b>${selectedBook.title}</b><br/>
+        <span style="color:var(--muted); font-size:12px;">Penulis: ${selectedBook.author} • Durasi: 7 Hari</span>
+      </div>
+    `;
+    selectMethod("self");
+    document.getElementById("modal-borrow").classList.add("active");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("active");
+  }
+
+  function selectMethod(method) {
+    selectedMethod = method;
+    document.getElementById("opt-self").classList.toggle("selected", method === "self");
+    document.getElementById("opt-ojol").classList.toggle("selected", method === "ojol");
+    document.getElementById("form-self").style.display = method === "self" ? "block" : "none";
+    document.getElementById("form-ojol").style.display = method === "ojol" ? "block" : "none";
+  }
+
+  function confirmBorrow() {
+    const randomNum = Math.floor(1000 + Math.random() * 9000);
+    let newLoan;
+
+    if (selectedMethod === "self") {
+      const time = document.getElementById("pickup-time").value;
+      newLoan = {
+        id: "LN-" + randomNum,
+        bookTitle: selectedBook.title,
+        method: "self",
+        provider: "Ambil Sendiri di Perpustakaan",
+        detail: time,
+        code: "AMB-" + randomNum,
+        statusStep: 0,
+        steps: ["Buku Siap di Loket", "Sudah Diambil Mahasiswa"]
+      };
+    } else {
+      const provider = document.getElementById("ojol-provider").value;
+      const address = document.getElementById("ojol-address").value || "Alamat Kos Mahasiswa";
+      const prefix = provider.includes("Grab") ? "GRB" : provider.includes("GoSend") ? "GJK" : "MXM";
+      newLoan = {
+        id: "LN-" + randomNum,
+        bookTitle: selectedBook.title,
+        method: "ojol",
+        provider: provider,
+        detail: address,
+        code: `${prefix}-${randomNum}`,
+        statusStep: 0,
+        steps: ["Menunggu Driver ke Perpus", "Buku Diambil Driver", "Buku Tiba di Rumah"]
+      };
+    }
+
+    selectedBook.stock -= 1;
+    loans.unshift(newLoan);
+    closeModal("modal-borrow");
+    renderBooks();
+    renderLoans();
+
+    const navItems = document.querySelectorAll(".nav-item");
+    switchTab("loans", navItems[1]);
+    showTicket(0);
+  }
+
+  function renderLoans() {
+    const container = document.getElementById("loan-list");
+    container.innerHTML = loans.map((l, idx) => {
+      const isDone = l.statusStep === l.steps.length - 1;
+      return `
+        <div class="loan-card">
+          <div class="loan-top">
+            <div>
+              <div style="font-weight:800; font-size:14px;">${l.bookTitle}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                ${l.method === "self" ? "🏫" : "🛵"} ${l.provider}
+              </div>
+            </div>
+            <span class="status-pill ${isDone ? "done" : ""}">${l.steps[l.statusStep]}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted);">${l.detail}</div>
+          <div style="margin-top:8px; font-size:12px;">
+            Kode Pengambilan: <b style="color:var(--primary); font-size:14px;">${l.code}</b>
+          </div>
+          <div class="loan-actions">
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="showTicket(${idx})">🎫 Tunjukkan Kode</button>
+            ${!isDone ? `<button class="btn btn-outline btn-sm" onclick="nextStatus(${idx})">Simulasi Status →</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function nextStatus(idx) {
+    if (loans[idx].statusStep < loans[idx].steps.length - 1) {
+      loans[idx].statusStep += 1;
+      renderLoans();
+    }
+  }
+
+  function showTicket(idx) {
+    const l = loans[idx];
+    const isSelf = l.method === "self";
+    document.getElementById("ticket-content").innerHTML = `
+      <div style="font-size:13px; margin-bottom:6px;">Buku: <b>${l.bookTitle}</b></div>
+      <div style="font-size:12px; color:var(--muted);">Metode: ${l.provider}</div>
+
+      <div class="code-ticket">
+        <div class="code-label">${isSelf ? "KODE AMBIL SENDIRI (MAHASISWA)" : "KODE PICKUP DRIVER OJOL"}</div>
+        <div class="code-value">${l.code}</div>
+        <div style="font-family:monospace; letter-spacing:3px; font-size:14px; margin:6px 0;">|||| ||| || |||| |||</div>
+        <div class="code-note">
+          ${isSelf
+            ? "Tunjukkan kode ini ke <b>Petugas Loket Perpustakaan</b> saat kamu mengambil buku."
+            : "Kirimkan kode ini ke <b>Driver Gojek / Grab</b> agar petugas menyerahkan bukumu ke driver."
+          }
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+        📍 ${l.detail}
+      </div>
+    `;
+    document.getElementById("modal-code").classList.add("active");
+  }
+</script>
+
+</body>
+</html>
